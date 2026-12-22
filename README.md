@@ -23,4 +23,8 @@ The rules, and so some words in the checker, are in Spanish where they are the w
 
 This folder is produced by a script from the working repository of the paper; commit codes such as `3cd1808` are versions of the private rules.
 
+## Licence
+
+Code (`.tla`, `.cfg`, `.py`, `.sh`): MIT, see `LICENSE`. Text and results (`.md`, `.txt`): CC BY 4.0, see `LICENSE-CC-BY-4.0.txt`.
+
 An AI assistant was used to write the model, the specification and the checker, under the direction of the author, as the paper declares.
