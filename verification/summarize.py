@@ -10,7 +10,7 @@ liveness check does not come out as required, or an open point does not behave
 as recorded.
 """
 import re, sys, pathlib
-from mkcfg import WORLDS, BIG, MUTANTS, MUTANTS_EARLIER, MUTANTS_DRAFT, QUESTIONS, OPEN, LIVE, LIVE_WORLD
+from mkcfg import WORLDS, BIG, HUGE, MUTANTS, MUTANTS_EARLIER, MUTANTS_DRAFT, QUESTIONS, OPEN, LIVE, LIVE_WORLD
 
 HERE = pathlib.Path(__file__).parent
 LOG = HERE / "results" / "log"
@@ -18,8 +18,7 @@ QUIET = {"HygieneDone", "AnswersDone", "CancelDone", "ReviewDone", "BlocksDone",
 # What each open point or draft must do: the property it breaks, or None when
 # everything must hold.
 OPEN_EXPECT = {"A55-earlier-guard-blocks": None, "A55-earlier-guard-first": None, "A55-earlier-guard-small": None,
-               "A53b-draft-alone": "I01", "A53b-draft-with-the-rule": None,
-               "commit-draft-approval": None, "commit-draft-life": None}
+               "A53b-draft-alone": "I01", "A53b-draft-with-the-rule": None}
 EARLIER_CHECKS = ["A55-earlier-guard-blocks", "A55-earlier-guard-first", "A55-earlier-guard-small"]
 
 def read(name):
@@ -68,14 +67,14 @@ def coverage(log):
 
 out, bad = [], False
 out += ["Verification: results of the model checker (slices 1 to 4)",
-        "Model v0.13, rules pin 3cd1808. Written by summarize.py from results/log/; rerun with ./run-all.sh",
-        "The main checks run the rules as written; two drafts of the rules' control room (2026-12-21) are checked apart, under Open points and drafts.", ""]
+        "Model v0.14, rules pin 4d1fa90. Written by summarize.py from results/log/; rerun with ./run-all.sh",
+        "The main checks run the rules as written, including the approval that names the commit (a rule since 4d1fa90).", ""]
 out.append("Main checks: the rules as written; every one explored fully unless it says otherwise.")
 taken = {}
 for name, (tasks, hand, env, what) in WORLDS.items():
     log = read(name)
     if log is None:
-        out.append(f"{name}: NOT RUN"); out.append(""); bad |= name not in BIG; continue
+        out.append(f"{name}: NOT RUN"); out.append(""); bad |= name not in BIG + HUGE; continue
     f = facts(log)
     out.append(f"{name}  ({what})")
     if f["ok"]:
@@ -105,17 +104,6 @@ for name in EARLIER_CHECKS:
         for a2, n in coverage(log).items(): earlier[a2] = earlier.get(a2, 0) + n
 only_earlier = [a for a in ("OwnerConfirms",) if taken.get(a, 0) == 0]
 for a in only_earlier: taken.pop(a, None)
-# Push and Lapse exist only in the worlds with pushes, which only the checks of
-# the draft of 2026-12-21 (an approval names the commit) have.
-DRAFT_CHECKS = ["commit-draft-approval", "commit-draft-life"]
-draft = {}
-for name in DRAFT_CHECKS:
-    log = read(name)
-    if log:
-        for a2, n in coverage(log).items(): draft[a2] = draft.get(a2, 0) + n
-only_draft = [a for a in ("Push", "Lapse") if taken.get(a, 0) == 0]
-for a in only_draft: taken.pop(a, None)
-never_draft = [a for a in only_draft if draft.get(a, 0) == 0]
 never = sorted(a for a, n in taken.items() if n == 0)
 never_earlier = [a for a in only_earlier if earlier.get(a, 0) == 0]
 out.append(f"Actions of the specification taken in at least one main check: {len(taken) - len(never)} of {len(taken)}"
@@ -124,10 +112,7 @@ out.append(f"Actions of the specification taken in at least one main check: {len
 for a in only_earlier:
     out.append(f"{a} exists only under the earlier reading of A-55; in the checks of that reading ({', '.join(EARLIER_CHECKS)}) it is "
                + ("NEVER TAKEN" if a in never_earlier else f"taken {earlier[a]} times"))
-for a in only_draft:
-    out.append(f"{a} exists only in the worlds with pushes, checked for the draft of 2026-12-21; in those checks ({', '.join(DRAFT_CHECKS)}) it is "
-               + ("NEVER TAKEN" if a in never_draft else f"taken {draft[a]} times"))
-bad |= bool(never) or not taken or bool(never_earlier) or bool(never_draft)
+bad |= bool(never) or not taken or bool(never_earlier)
 out.append("")
 
 out.append("In every main check the state asked for the draft A-53 (b) was also looked for (QA53b): no run ever finds two cards of one person")
@@ -136,7 +121,7 @@ out.append("")
 out.append("Mutants: one rule switched off (two for A48); the named property must be violated. Each runs on the world named.")
 out.append("ArchivePausedOn-off and ArchivePausedOn-off-two-streams are the rules before A-56 was decided: archiving a paused stream settled every card as a run would.")
 out.append("The last three are the rules of the guard of the values as it was from 2026-12-15 to 2026-12-18, run under that reading (AgentValuesOn = FALSE).")
-out.append("The last two are for the rules' control room's draft of 2026-12-21 (an approval names the commit): the rules as written, with pushes, and the draft without its guard on the merge.")
+out.append("CommitGuardOn-off is the approval that names the commit without its guard on the merge; the last mutant is the rules before 4d1fa90 (an approval names no commit), with pushes.")
 for name, off, prop, world in MUTANTS + MUTANTS_EARLIER + [m[:4] for m in MUTANTS_DRAFT]:
     log = read(name)
     if log is None: out.append(f"  {name}: NOT RUN"); bad = True; continue

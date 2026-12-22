@@ -1,6 +1,6 @@
 # Verification (phase 2)
 
-Model-checks the invariants of `../model/model.md` (v0.13, rules pin `3cd1808`). Design: `design.md`. Results: `results/checks.txt`, `results/cross-check.txt`.
+Model-checks the invariants of `../model/model.md` (v0.14, rules pin `4d1fa90`). Design: `design.md`. Results: `results/checks.txt`, `results/cross-check.txt`.
 
 **State (2026-12-21): the four slices are built, checked and cross-checked, and no point is open.** The author accepted the phase on 2026-12-21 with three points open, A-55 to A-57; the owner decided them the same day (option (a) each, `../model/ambiguities.md`) and the pin moved to the rules commit that writes them. The main checks now run the rules as written:
 - **A-55:** the rules say only the rule of 2026-12-18 (the agent sets and posts the values; nothing waits). The guard of 2026-12-15 is kept as the earlier reading and still checked on three worlds.
@@ -9,12 +9,14 @@ Model-checks the invariants of `../model/model.md` (v0.13, rules pin `3cd1808`).
 
 **2026-12-21, later:** the pin moved to `3cd1808` (model v0.13; the rule changes since `e2762e3` are words of comments, scores in hours and the task gate, and no action or invariant changed), and the rules' control room's draft "an approval names the commit it approves" was checked behind a switch, with a new property I46 (section Draft of 2026-12-21, below). The main checks still run the rules as written.
 
-The cross-check with the second engine was done at v0.11 for short sequences (at most 8 steps, the smaller worlds; see below): the two engines agree wherever the second one finished. The rules the main checks run did not change in v0.12 or v0.13, so it was not rerun.
+**2026-12-22:** the draft became a rule (rules commit `4d1fa90`, the owner's OK of the wording with the two changes the check suggested: an update from `main` lapses the approval too, and the agent reviews the new commit before it asks again). The pin moved there (model v0.14): `CommitOn` is TRUE in every main check, I46 is an invariant of every main check, and the two worlds with pushes are main checks (13 in all; section The approval names the commit, below).
+
+The cross-check with the second engine was done at v0.11 for short sequences (at most 8 steps, the smaller worlds; see below): the two engines agree wherever the second one finished. The rules the main checks run did not change in v0.12 or v0.13, so it was not rerun; at v0.14 the change acts only in the worlds with pushes, which are larger than the second engine can hold.
 
 ## How to rerun
 ```
 ./run-all.sh          # every check, about three hours on 4 cores; writes results/checks.txt
-PART=1 ./run-all.sh; PART=2 ./run-all.sh --reuse; PART=3 ./run-all.sh --reuse   # the same, in three parts
+PART=1 ./run-all.sh; PART=2 ./run-all.sh --reuse; PART=3 ./run-all.sh --reuse; PART=4 ./run-all.sh --reuse   # the same, in four parts
 ./run.sh blocks.cfg   # one configuration
 ./apalache.sh         # the cross-check with the second engine, after the checks above; writes results/cross-check.txt
 ```
@@ -29,6 +31,7 @@ Needs Java 11 or later and network access for the first run (the checker is down
 | `slice1-small-h1.cfg`, `slice1-small-nochat.cfg`, `slice1-small.cfg`, `family.cfg` | main checks of slices 1 and 2 (moves by hand, chats, parents) |
 | `blocks.cfg`, `turn.cfg`, `first.cfg`, `approval.cfg`, `repair.cfg` | main checks of slice 3, one small world per feature |
 | `life.cfg`, `archive.cfg` | main checks of slice 4 |
+| `approval-push.cfg`, `life-push.cfg` | main checks of the approval that names the commit (v0.14): the approval world and the life world, with pushes |
 | `slice1.cfg` | the full world of the first plan; used for random traces only |
 | `mutants/*.cfg` | one rule switched off each; must fail |
 | `live/*.cfg` | the liveness check and its three mutants |
@@ -80,7 +83,7 @@ Every line holds in the main checks. "Step" marks a property of every step of th
 | I12 an assignee outside Backlog (that part only) | case 6 off |
 | I13 the label and the card agree on Blocked | the label reconciliation off |
 | I15 a sensitive task is merged only with the owner's approval on record (at every state) | approval off |
-| I46 (draft of 2026-12-21, not a rule) a sensitive task is merged only at the commit the owner approved (at every state) | the rules as written, with pushes; the draft without its guard on the merge |
+| I46 (since v0.14) a sensitive task is merged only at the commit the owner approved (at every state) | the rules before `4d1fa90`, with pushes; the rule without its guard on the merge |
 | I16 a final Cancelled implies the owner confirmed | freezing off |
 | I17, I04c a parent is in its derived state, never Ready, Done exactly when its children are closed | derivation off |
 | I19 (step) a stream moves only along S1 to S7; archived only when every task is Done by a merge or Cancelled with the owner's word | the archive guard off; the comparison before archiving off |
@@ -136,7 +139,13 @@ The pin move to `3cd1808` (model v0.13) and the draft of 2026-12-21:
 
 18. **Every check was rerun and comes out as before.** With the draft switched off, the specification reaches exactly the same numbers of distinct states in the 11 main checks as at v0.12, every invariant and step property holds, the 41 earlier mutants break what they must, the liveness properties hold and their mutants fail, and every action of the rules as written is taken in a main check. The draft is reported in the section below: I46 holds with it, and breaks without it and without its guard on the merge (two new mutants).
 
-## Draft of 2026-12-21: an approval names the commit it approves
+The pin move to `4d1fa90` (model v0.14, the approval that names the commit becomes a rule):
+
+19. **Every check was rerun with the rule on, and comes out as before.** The 11 earlier main checks reach exactly the same numbers of distinct states as at v0.13 (they have no push, so the rule changes nothing there) and now also check I46; the two worlds with pushes are main checks and hold: `approval-push` 4,315,023 distinct states, `life-push` 13,288,944 distinct states, the same as when they were checked as the draft. Every action of the specification is taken in a main check, `Push` and `Lapse` included. The 43 mutants break what they must: `CommitOn-off` (the rules before `4d1fa90`) and `CommitGuardOn-off` break I46. The liveness properties hold and their mutants fail.
+
+## The approval names the commit (draft of 2026-12-21, a rule since `4d1fa90`)
+At v0.13 this was a draft behind a switch, and this section reported its check; since v0.14 it is a rule: `CommitOn` is TRUE in every main check, `approval-push` and `life-push` are main checks, and the two mutants are `CommitOn-off` (the rules before `4d1fa90`) and `CommitGuardOn-off`. The rule as written adds two things the check suggested: an update from `main` makes the approval lapse too (the model never told kinds of push apart), and the agent reviews the new commit before it asks again (in the model the run that merges reviews the head, so the order adds no step). The text below is the check of the draft, as it was.
+
 the rules' control room's draft for `handoff-review.md` (section Review, the bullet on what the owner approves himself), sent for checking before it is written: when the agent asks the owner for his approval it names the commit at the head of the PR; the approval comment records that commit; the bot merges only while the head of the PR is still that commit; any later push makes the approval lapse, and the agent says so on the PR, merges nothing and asks again, naming the new commit. The card stays in InReview.
 
 - **Encoding.** The switch `CommitOn` (FALSE in every main check: the rules as written) and, inside the draft, `CommitGuardOn` (the guard on the merge). New in the specification: `head` (the commit at the head of the PR, 0 to 2), `asked` (the commit the agent named when it asked), `apprAt` (the commit the owner approved: the one named under the draft, the one at the head when he approved under the rules as written), the human step `Push` (the assignee pushes a commit to the PR of a sensitive task that is not merged, while its card is InProgress or InReview; at most two pushes) and the step `Lapse` of a run. A pause that merges a sensitive task records the commit at the head as the one approved (the owner approves it in the chat). New property **I46**: a sensitive task is merged only at the commit the owner approved.

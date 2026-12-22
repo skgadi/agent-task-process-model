@@ -1,4 +1,4 @@
-# Points found in the rules (model v0.13)
+# Points found in the rules (model v0.14)
 
 The model never resolves a point by itself. Each one goes to the rules' control room as a change request and stays open here until the owner decides.
 
@@ -7,7 +7,7 @@ Line codes are explained in `model.md`.
 
 ## Open
 
-None at rules commit `3cd1808`.
+None at rules commit `4d1fa90`.
 
 ## Closed (found by the conformance checker of phase 4 at rules commit `e2762e3`, decided by the owner on 2026-12-21)
 

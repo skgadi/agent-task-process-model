@@ -23,13 +23,14 @@ SWITCHES = ["Case1On", "Case3On", "Case4On", "Case5On", "Case6On", "Case7On", "L
 # (point A-55, decided 2026-12-21: the rules now say only the rule of 2026-12-18).
 # PutBackOneOn: the draft A-53 (b), not a rule.  ArchivePausedOn became a rule
 # when A-56 was decided (2026-12-21) and is a switch above.
-# CommitOn: the rules' control room's draft of 2026-12-21 (an approval names the commit at the
-# head of the PR; a later push makes it lapse), not a rule; CommitGuardOn is the
-# part of it that guards the merge and acts only with CommitOn.
-READINGS = {"AgentValuesOn": True, "PutBackOneOn": False, "CommitOn": False}
-DRAFT_COMMIT = {"CommitOn": True}
+# CommitOn: an approval names the commit at the head of the PR and a later push
+# makes it lapse (H45; a rule since rules commit 4d1fa90, 2026-12-22; checked as a
+# draft at v0.13); FALSE is the rules before it.  CommitGuardOn is the part of it
+# that guards the merge and acts only with CommitOn.
+READINGS = {"AgentValuesOn": True, "PutBackOneOn": False, "CommitOn": True}
+BEFORE_COMMIT = {"CommitOn": False}
 EARLIER = {"AgentValuesOn": False}
-INVARIANTS = "TypeOK I01 I04 I05 I06 I12 I13 I15 I16 I17 I20 I21 I22 I27 I30 I35 I40 NoInReviewLeft"
+INVARIANTS = "TypeOK I01 I04 I05 I06 I12 I13 I15 I16 I17 I20 I21 I22 I27 I30 I35 I40 I46 NoInReviewLeft"
 PROPERTIES = "I43 I44 I23 I25 I27u I29 I19 I24 I30s I45"
 # Asked in every main check for the draft A-53 (b); recorded, not a property of the model
 QUESTION_INV = "QA53b"
@@ -51,13 +52,15 @@ WORLDS = {
     "repair": (PAIR, 1, ["issue", "cut"], "repair world (two tasks of one person): issues closed by someone, a run that stops right after a merge, at most 1 move by hand between runs"),
     "life": (PAIR, 1, ["life", "two", "sens"], "life world (two streams, one task each, same person; the second stream is proposed, created, paused, resumed, archived, reopened; its task is sensitive), at most 1 move by hand between runs"),
     "archive": (PAIR, 1, ["life", "one"], "archive world (one stream with two tasks of one person; proposed, created, paused, resumed, archived, reopened), at most 1 move by hand between runs"),
+    "approval-push": (PAIR, 1, ["sens", "block", "push"], "approval world with pushes: the assignee can push up to two commits to the PR of the sensitive task, at most 1 move by hand between runs"),
+    "life-push": (PAIR, 1, ["life", "two", "sens", "push"], "life world with pushes: the assignee can push up to two commits to the PR of the sensitive task, which a pause can merge on the owner's approval in the chat, at most 1 move by hand between runs"),
 }
 # Worlds used only by an open point
-EXTRA = {"turn-chat": (PAIR, 0, ["turn", "chat"], "turn world with chats and no move by hand"),
-         "approval-push": (PAIR, 1, ["sens", "block", "push"], "approval world with pushes: the assignee can push up to two commits to the PR of the sensitive task"),
-         "life-push": (PAIR, 1, ["life", "two", "sens", "push"], "life world with pushes: the assignee can push up to two commits to the PR of the sensitive task")}
-# The largest checks: they contain smaller ones and are left out with SKIP_BIG=1
+EXTRA = {"turn-chat": (PAIR, 0, ["turn", "chat"], "turn world with chats and no move by hand")}
+# The largest checks: they contain smaller ones and are left out with SKIP_BIG=1.
+# HUGE: the largest of all (more than two hours), run by itself with checkpoints (PART=4)
 BIG = ["slice1-small-nochat", "slice1-small"]
+HUGE = ["life-push"]
 # The world of the liveness checks (no chat: a chat is not forced to end a run)
 LIVE_WORLD = (PAIR, 1, ["block"], "block world without the label")
 # (name, switches off, property, must it be violated?)
@@ -91,16 +94,16 @@ MUTANTS = [("Case1On-off", ["Case1On"], "I04", "slice1-small"), ("Case3On-off", 
            ("MarkLateOnly-off", ["MarkLateOnly"], "I45", "turn"),
            ("ArchivePausedOn-off", ["ArchivePausedOn"], "I01", "archive"),
            ("ArchivePausedOn-off-two-streams", ["ArchivePausedOn"], "I01", "life"),
-           ("MarkLateOnly-off-no-move-by-hand", ["MarkLateOnly"], "I45", "turn-chat")]
+           ("MarkLateOnly-off-no-move-by-hand", ["MarkLateOnly"], "I45", "turn-chat"),
+           ("CommitGuardOn-off", ["CommitGuardOn"], "I46", "approval-push")]
 # The guard of the values as it was from 2026-12-15 to 2026-12-18 (the reading
 # AgentValuesOn = FALSE): its two rules, each with its mutant
 MUTANTS_EARLIER = [("earlier-Case4On-off", ["Case4On"], "I30", "slice1-small"),
                    ("earlier-StartGuardOn-off", ["StartGuardOn"], "I30", "blocks"),
                    ("earlier-StartGuardOn-off-step", ["StartGuardOn"], "I30s", "blocks")]
-# the rules' control room's draft of 2026-12-21, an approval names the commit (I46):
+# The rules before 4d1fa90 (CommitOn = FALSE: an approval names no commit), with pushes
 # (name, switches off, property that must be violated, world, readings)
-MUTANTS_DRAFT = [("commit-rules-as-written", [], "I46", "approval-push", {}),
-                 ("commit-draft-CommitGuardOn-off", ["CommitGuardOn"], "I46", "approval-push", DRAFT_COMMIT)]
+MUTANTS_DRAFT = [("CommitOn-off", [], "I46", "approval-push", BEFORE_COMMIT)]
 # (name, switches off, invariants checked, question)
 QUESTIONS = [("ChatCompareOn-off", ["ChatCompareOn"], INVARIANTS,
               "does anything break when chats do not compare before they move a card?"),
@@ -118,11 +121,7 @@ OPEN = [("A55-earlier-guard-blocks", "blocks", [], EARLIER, INVARIANTS, PROPERTI
         ("A53b-draft-alone", "life", ["PauseCompareOn"], {"PutBackOneOn": True}, INVARIANTS, PROPERTIES,
          "Draft A-53 (b) with the comparison before a pause switched off: does the guard of the limit, and everything else, hold?"),
         ("A53b-draft-with-the-rule", "life", [], {"PutBackOneOn": True}, INVARIANTS, PROPERTIES,
-         "Draft A-53 (b) together with the comparison before a pause: does everything hold?"),
-        ("commit-draft-approval", "approval-push", [], DRAFT_COMMIT, INVARIANTS + " I46", PROPERTIES,
-         "the rules' control room's draft of 2026-12-21 (an approval names the commit; a later push makes it lapse), with pushes: does I46 hold, and everything else?"),
-        ("commit-draft-life", "life-push", [], DRAFT_COMMIT, INVARIANTS + " I46", PROPERTIES,
-         "the rules' control room's draft of 2026-12-21 with pushes, in the world where a pause merges a sensitive task the owner approves in the chat: does I46 hold, and everything else?")]
+         "Draft A-53 (b) together with the comparison before a pause: does everything hold?")]
 
 def cfg(comment, tasks, maxhand, env, off, invariants, properties, readings=None, spec="Spec"):
     off = list(off)
@@ -153,8 +152,7 @@ def main():
             (HERE / "mutants" / f"{name}.cfg").write_text(cfg(f"{head}: {', '.join(off)} off. It must violate {prop}. World: {world}.", tasks, hand, env, off, inv, pr, readings))
     for name, off, prop, world, readings in MUTANTS_DRAFT:
         tasks, hand, env, what = {**WORLDS, **EXTRA}[world]
-        head = ("Mutant of the draft (CommitOn = TRUE): " + ", ".join(off) + " off" if off
-                else "Mutant: the rules as written (CommitOn = FALSE), with pushes")
+        head = "Mutant: the rules before 4d1fa90 (CommitOn = FALSE: an approval names no commit), with pushes"
         (HERE / "mutants" / f"{name}.cfg").write_text(cfg(f"{head}. It must violate {prop}. World: {world}.", tasks, hand, env, off, prop, "", readings))
     for name, off, inv, question in QUESTIONS:
         (HERE / "questions" / f"{name}.cfg").write_text(cfg(f"Question ({', '.join(off)} off): {question} Small world, at most 1 move by hand between runs.", SMALL, 1, ["chat"], off, inv, "I43 I44"))

@@ -21,7 +21,7 @@ Material of the paper "Externalized state, authority on each transition, and loc
 
 The rules, and so some words in the checker, are in Spanish where they are the words on the board; `conformance/design.md` gives the English state for each.
 
-This folder is produced by a script from the working repository of the paper; commit codes such as `3cd1808` are versions of the private rules.
+This folder is produced by a script from the working repository of the paper; commit codes such as `4d1fa90` are versions of the private rules.
 
 ## Licence
 

@@ -1,7 +1,7 @@
 ---------------------------- MODULE TaskMachine ----------------------------
 (***************************************************************************)
-(* Verification of the formal model (../model/model.md, v0.13, rules pin  *)
-(* 3cd1808be90b5c1736eb2fce9ee79eb4fc02db30): slices 1 to 4.               *)
+(* Verification of the formal model (../model/model.md, v0.14, rules pin  *)
+(* 4d1fa90296736dc9efe10aa32080152ff703838f): slices 1 to 4.               *)
 (*                                                                         *)
 (* The task machine with moves by hand, in runs and in chats, parent       *)
 (* items, and the signals: blocks, work out of turn, returned work that    *)
@@ -91,12 +91,12 @@ CONSTANTS
                       \* card of it, as a run would (the rules before A-56 was decided)
     PutBackOneOn,     \* draft A-53 (b), not a rule: of two or more cards of a person
                       \* that would be put back to InProgress, one goes there
-    CommitOn,         \* draft of 2026-12-21 from the rules' control room, not a rule: an approval
-                      \* names the commit at the head of the PR, the bot merges only
-                      \* while the head is still that commit, and a later push makes
-                      \* the approval lapse (the agent asks the owner again).
-                      \* FALSE: the rules as written (the approval names no commit)
-    CommitGuardOn     \* the part of that draft that guards the merge ("the bot merges
+    CommitOn,         \* H45, a rule since 4d1fa90 (checked as a draft at v0.13): an
+                      \* approval names the commit at the head of the PR, the bot merges
+                      \* only while the head is still that commit, and a later push
+                      \* makes the approval lapse (the agent asks the owner again).
+                      \* FALSE: the rules before 4d1fa90 (the approval names no commit)
+    CommitGuardOn     \* the part of that rule that guards the merge ("the bot merges
                       \* only while the head of the PR is still that commit"); it acts
                       \* only with CommitOn = TRUE
 
@@ -133,9 +133,9 @@ VARIABLES
     closed,      \* issue(t) is closed
     approval,    \* approval(t): the owner's approval, recorded on the PR
     head,        \* the commit at the head of the PR: 0, 1, 2 (a push adds one)
-    asked,       \* the commit the agent named when it asked the owner (draft)
-    apprAt,      \* the commit the owner approved: the one named (draft), or the
-                 \* one at the head when he approved (the rules as written)
+    asked,       \* the commit the agent named when it asked the owner (H45)
+    apprAt,      \* the commit the owner approved: the one named (H45), or the
+                 \* one at the head when he approved (the rules before 4d1fa90)
     \* slice 4
     stream,      \* stream(s): "none", "proposed", "active", "paused", "archived"
     life         \* the stream a chat is pausing, or NoState
@@ -518,7 +518,7 @@ OwnerApproves(t) ==
     /\ Live(t)
     /\ Held(t) /\ last[t] = "InReview" /\ report[t]
     /\ approval' = [approval EXCEPT ![t] = TRUE]
-    \* draft: he approves the commit the agent named; as written: what is there
+    \* H45: he approves the commit the agent named; before 4d1fa90: what is there
     /\ apprAt'   = [apprAt EXCEPT ![t] = IF CommitOn THEN asked[t] ELSE head[t]]
     /\ fresh'    = FALSE
     /\ UNCHANGED <<vLife, card, last, vChat, merged, vRep, confirmed, frozenFrom,
@@ -748,11 +748,12 @@ CancelDone ==
 \* issue is closed, card -> Done.  A sensitive task only with the approval.
 CanMerge(t) == /\ Reviewable(t)
                /\ ApprovalOn => (t \in Sensitive => approval[t])
-               \* draft: only while the head is the commit he approved
+               \* H45: only while the head is the commit he approved
                /\ (CommitOn /\ CommitGuardOn /\ t \in Sensitive) => head[t] = apprAt[t]
-\* draft: a push after the approval makes it lapse.  The agent comments
-\* "Aprobacion vencida", merges nothing and asks again, naming the new commit;
-\* the card does not move (the rules' control room's choice)
+\* H45: a push after the approval makes it lapse.  The agent comments
+\* "Aprobacion vencida", merges nothing, reviews the new commit and, if it
+\* passes, asks again, naming it; the card does not move.  The review before
+\* the ask is not a separate step here: the run that merges reviews the head.
 Lapsable(t) == /\ CommitOn /\ Live(t) /\ t \in Sensitive
                /\ approval[t] /\ ~merged[t] /\ head[t] # apprAt[t]
 Lapse(t) ==
@@ -796,7 +797,7 @@ ReviewHold(t) ==
     /\ card[t] = "InProgress"
     /\ card' = [card EXCEPT ![t] = "InReview"]
     /\ last' = [last EXCEPT ![t] = "InReview"]
-    \* draft: the agent asks for the approval naming the commit at the head
+    \* H45: the agent asks for the approval naming the commit at the head
     /\ asked' = IF CommitOn THEN [asked EXCEPT ![t] = head[t]] ELSE asked
     /\ UNCHANGED <<vLife, vChat, merged, vRep, confirmed, frozenFrom, blockedFrom, cancelOK,
                    answer, ownerSaid, wasFinal, phase, fresh, budget,
@@ -1199,7 +1200,7 @@ I13 == fresh => \A t \in LT : label[t] = LabelDue(t)
 \* I15: a sensitive task is merged only with the owner's approval on record
 I15 == \A t \in Sensitive : merged[t] => approval[t]
 
-\* I46 (draft of 2026-12-21): a sensitive task is merged only at the commit
+\* I46 (H45, since 4d1fa90): a sensitive task is merged only at the commit
 \* the owner approved.  Nothing is pushed after a merge, so the head is
 \* the merged commit (at every state)
 I46 == \A t \in Sensitive : merged[t] => head[t] = apprAt[t]
