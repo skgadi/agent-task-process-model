@@ -1,0 +1,232 @@
+Verification: results of the model checker (slices 1 to 4)
+Model v0.13, rules pin 3cd1808. Written by summarize.py from results/log/; rerun with ./run-all.sh
+The main checks run the rules as written; two drafts of the rules' control room (2026-12-21) are checked apart, under Open points and drafts.
+
+Main checks: the rules as written; every one explored fully unless it says otherwise.
+slice1-small-h1  (small world (three tasks), with chats, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 5191275, distinct 1228518, depth 55, time 04min 42s, TLC 2026.12.16.022133
+
+family  (parent world (a parent and its two children), with chats, at most 2 moves by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 5848259, distinct 1149523, depth 41, time 07min 32s, TLC 2026.12.16.022133
+
+slice1-small-nochat  (small world, without chats, at most 2 moves by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 44708181, distinct 8387920, depth 43, time 13min 34s, TLC 2026.12.16.022133
+
+slice1-small  (small world, with chats, at most 2 moves by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 59214306, distinct 10469553, depth 45, time 21min 05s, TLC 2026.12.16.022133
+
+blocks  (block world (two tasks of one person): block and unblock signals, a label changed by someone else, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 5115644, distinct 1237473, depth 53, time 04min 37s, TLC 2026.12.16.022133
+
+turn  (turn world (two tasks of one person): reports out of turn, reports without tests, blocks, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 11893357, distinct 3624697, depth 71, time 12min 55s, TLC 2026.12.16.022133
+
+first  (first world (two tasks of one person, one marked high priority): blocks, chats, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 1139017, distinct 334485, depth 46, time 01min 28s, TLC 2026.12.16.022133
+
+approval  (approval world (two tasks of one person, one sensitive): the owner's approval, blocks, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 1739150, distinct 541799, depth 57, time 02min 09s, TLC 2026.12.16.022133
+
+repair  (repair world (two tasks of one person): issues closed by someone, a run that stops right after a merge, at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 1548829, distinct 395434, depth 53, time 01min 40s, TLC 2026.12.16.022133
+
+life  (life world (two streams, one task each, same person; the second stream is proposed, created, paused, resumed, archived, reopened; its task is sensitive), at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 8086472, distinct 1636795, depth 84, time 14min 32s, TLC 2026.12.16.022133
+
+archive  (archive world (one stream with two tasks of one person; proposed, created, paused, resumed, archived, reopened), at most 1 move by hand between runs)
+  outcome: no error: every invariant and every step property holds; exhaustive
+  states generated 24285607, distinct 4046586, depth 85, time 20min 54s, TLC 2026.12.16.022133
+
+Actions of the specification taken in at least one main check: 42 of 42 (StrayBlock is left out: it exists only in the mutant ValidOn-off)
+OwnerConfirms exists only under the earlier reading of A-55; in the checks of that reading (A55-earlier-guard-blocks, A55-earlier-guard-first, A55-earlier-guard-small) it is taken 521710 times
+Push exists only in the worlds with pushes, checked for the draft of 2026-12-21; in those checks (commit-draft-approval, commit-draft-life) it is taken 309003 times
+Lapse exists only in the worlds with pushes, checked for the draft of 2026-12-21; in those checks (commit-draft-approval, commit-draft-life) it is taken 2442 times
+
+In every main check the state asked for the draft A-53 (b) was also looked for (QA53b): no run ever finds two cards of one person
+to put back to InProgress with none of theirs there, unless a main check above says otherwise. So the draft changes nothing in these worlds.
+
+Mutants: one rule switched off (two for A48); the named property must be violated. Each runs on the world named.
+ArchivePausedOn-off and ArchivePausedOn-off-two-streams are the rules before A-56 was decided: archiving a paused stream settled every card as a run would.
+The last three are the rules of the guard of the values as it was from 2026-12-15 to 2026-12-18, run under that reading (AgentValuesOn = FALSE).
+The last two are for the rules' control room's draft of 2026-12-21 (an approval names the commit): the rules as written, with pushes, and the draft without its guard on the merge.
+  Case1On-off (slice1-small) -> expected I04: violated, as expected  [3908 distinct states before the violation]
+    MoveByHand(t1,Done); run:; end of run
+    cards at the violation: t1 |-> Done, t2 |-> Backlog, t4 |-> Backlog
+  Case3On-off (slice1-small) -> expected I22: violated, as expected  [350551 distinct states before the violation]
+    OwnerCancels(t1); run:; Cancel(t1); end of run; MoveByHand(t1,InProgress); run:; Promote(t2); end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Ready, t4 |-> Backlog
+  PostValuesOn-off (slice1-small) -> expected I30: violated, as expected  [3036 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Backlog, t4 |-> Backlog
+  PostValuesOn-off-step (slice1-small) -> expected I30s: violated, as expected  [468 distinct states before the violation]
+    MoveByHand(t2,Ready); ChatStart(t2,FALSE); ChatIn
+    cards at the violation: t1 |-> Backlog, t2 |-> InProgress, t4 |-> Backlog
+  Case5On-off (slice1-small) -> expected NoInReviewLeft: violated, as expected  [3805 distinct states before the violation]
+    MoveByHand(t1,InReview); run:; end of run
+    cards at the violation: t1 |-> InReview, t2 |-> Backlog, t4 |-> Backlog
+  Case6On-off (slice1-small) -> expected I12: violated, as expected  [3433 distinct states before the violation]
+    MoveByHand(t4,Ready); run:; end of run
+    cards at the violation: t1 |-> Backlog, t2 |-> Backlog, t4 |-> Ready
+  Case7On-off (slice1-small) -> expected I27: violated, as expected  [3493 distinct states before the violation]
+    MoveByHand(t1,Ready); MoveByHand(t1,Blocked); run:; end of run
+    cards at the violation: t1 |-> Blocked, t2 |-> Backlog, t4 |-> Backlog
+  LimitOn-off (slice1-small) -> expected I01: violated, as expected  [4022 distinct states before the violation]
+    MoveByHand(t1,InProgress); MoveByHand(t2,InProgress); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress, t4 |-> Backlog
+  GuardAnswerOn-off (slice1-small) -> expected I43: violated, as expected  [130721 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MoveByHand(t2,Cancelled); ChatStart(t1,FALSE); ChatIn; OwnerAnswers(t2,no); run:; Answer(t2)
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress, t4 |-> Backlog
+  ChatGuardOn-off (slice1-small) -> expected I43: violated, as expected  [712 distinct states before the violation]
+    MoveByHand(t1,Ready); MoveByHand(t2,InProgress); ChatStart(t1,FALSE); ChatIn
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress, t4 |-> Backlog
+  FreezeOn-off (slice1-small) -> expected I16: violated, as expected  [3118 distinct states before the violation]
+    MoveByHand(t1,Cancelled); run:; end of run
+    cards at the violation: t1 |-> Cancelled, t2 |-> Backlog, t4 |-> Backlog
+  LapseOn-off (slice1-small) -> expected I40: violated, as expected  [245389 distinct states before the violation]
+    MoveByHand(t1,Ready); MoveByHand(t1,Cancelled); run:; end of run; MoveByHand(t1,Backlog); run:; end of run
+    cards at the violation: t1 |-> Backlog, t2 |-> Backlog, t4 |-> Backlog
+  ProgressOn-off (slice1-small) -> expected I20: violated, as expected  [2996 distinct states before the violation]
+    MoveByHand(t1,Ready); MoveByHand(t1,Backlog); run:; Promote(t1); end of run
+    cards at the violation: t1 |-> Ready, t2 |-> Backlog, t4 |-> Backlog
+  RecordOn-off (slice1-small) -> expected I35: violated, as expected  [5716 distinct states before the violation]
+    MoveByHand(t4,Ready); run:; end of run
+    cards at the violation: t1 |-> Backlog, t2 |-> Backlog, t4 |-> Backlog
+  A48-both-off (slice1-small) -> expected I43: violated, as expected  [27427 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MoveByHand(t2,InReview); ChatStart(t1,FALSE); ChatIn; run:
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress, t4 |-> Backlog
+  DeriveOn-off (family) -> expected I17: violated, as expected  [1439 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; Promote(t2); end of run
+    cards at the violation: pa |-> Backlog, t1 |-> InProgress, t2 |-> Ready
+  FrozenOpenOn-off (family) -> expected I22: violated, as expected  [123631 distinct states before the violation]
+    MoveByHand(t1,Ready); MoveByHand(t2,Cancelled); ChatStart(t1,FALSE); ChatIn; MemberReports(t1,TRUE); run:; ReviewPass(t1); end of run; MoveByHand(t2,Backlog); run:; end of run
+    cards at the violation: pa |-> InProgress, t1 |-> Done, t2 |-> Backlog
+  ChatParentsOn-off (family) -> expected I44: violated, as expected  [433 distinct states before the violation]
+    MoveByHand(pa,Ready); MoveByHand(t1,Ready); ChatStart(t1,FALSE); ChatIn
+    cards at the violation: pa |-> InProgress, t1 |-> InProgress, t2 |-> Backlog
+  PreemptOn-off (first) -> expected I43: violated, as expected  [7319 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MoveByHand(t2,Cancelled); ChatStart(t1,FALSE); ChatIn; OwnerAnswers(t2,no); run:; Answer(t2)
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress
+  TurnOn-off (turn) -> expected I23: violated, as expected  [5821 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; Promote(t2); end of run; MemberReports(t2,TRUE); run:; ReviewPass(t2)
+    cards at the violation: t1 |-> InProgress, t2 |-> Done
+  TestsOn-off (turn) -> expected I29: violated, as expected  [4981 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; end of run; MemberReports(t1,FALSE); run:; ReviewPass(t1)
+    cards at the violation: t1 |-> Done, t2 |-> Backlog
+  ApprovalOn-off (approval) -> expected I15: violated, as expected  [4873 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MemberReports(t2,TRUE); run:; ReviewPass(t2)
+    cards at the violation: t1 |-> Ready, t2 |-> Done
+  UnblockRevOn-off (approval) -> expected I27u: violated, as expected  [69154 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; end of run; MemberReports(t2,TRUE); Signals(t2,block); MoveByHand(t2,InReview); run:; Block(t2); end of run; Signals(t2,unblock); run:; Unblock(t2)
+    cards at the violation: t1 |-> Backlog, t2 |-> InProgress
+  BlockSrcOn-off (blocks) -> expected I27: violated, as expected  [28308 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; end of run; Signals(t2,block); MoveByHand(t2,Backlog); run:; Block(t2); end of run
+    cards at the violation: t1 |-> Backlog, t2 |-> Blocked
+  BlocksOn-off (blocks) -> expected I21: violated, as expected  [19378 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; end of run; Signals(t2,block); run:; end of run
+    cards at the violation: t1 |-> Backlog, t2 |-> InProgress
+  ValidOn-off (blocks) -> expected I25: violated, as expected  [14186 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; end of run; StrangerLabel(t1); run:; StrayBlock(t1)
+    cards at the violation: t1 |-> Blocked, t2 |-> Backlog
+  LabelOn-off (blocks) -> expected I13: violated, as expected  [483 distinct states before the violation]
+    MoveByHand(t1,InProgress); StrangerLabel(t2); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Backlog
+  RepairOn-off (repair) -> expected I05: violated, as expected  [27722 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MemberReports(t2,TRUE); run:; MergeCut(t2); run:; end of run
+    cards at the violation: t1 |-> Ready, t2 |-> InProgress
+  ReopenOn-off (repair) -> expected I06: violated, as expected  [378 distinct states before the violation]
+    MoveByHand(t1,InProgress); ClosesIssue(t1); run:; Promote(t2); end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Ready
+  PauseReviewOn-off (life) -> expected I24: violated, as expected  [336 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); MoveByHand(t2,Cancelled); PauseStart(s2); PauseEnd
+    cards at the violation: t1 |-> Backlog, t2 |-> Cancelled
+  PauseMoveOn-off (life) -> expected I24: violated, as expected  [341 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); MoveByHand(t2,InProgress); PauseStart(s2); PauseEnd
+    cards at the violation: t1 |-> Backlog, t2 |-> InProgress
+  ArchiveGuardOn-off (archive) -> expected I19: violated, as expected  [41 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); MoveByHand(t1,Ready); Archive(s2)
+    cards at the violation: t1 |-> Ready, t2 |-> Backlog
+  ArchiveCompareOn-off (archive) -> expected I19: violated, as expected  [2164 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); OwnerCancels(t2); run:; Cancel(t2); end of run; MoveByHand(t1,Done); Archive(s2)
+    cards at the violation: t1 |-> Done, t2 |-> Cancelled
+  PauseCompareOn-off (life) -> expected I43: violated, as expected  [62970 distinct states before the violation]
+    MoveByHand(t1,Blocked); LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); run:; Promote(t2); Assign(t2); end of run; MoveByHand(t2,Done); PauseStart(s2); PauseEnd; run:; Promote(t1); Assign(t1); end of run; MoveByHand(t1,InReview); LifeMove(s2,paused,active); run:
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress
+  MarkLateOnly-off (turn) -> expected I45: violated, as expected  [7792 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; Promote(t2); end of run; MemberReports(t1,FALSE); MoveByHand(t1,Ready); run:; MarkOut(t1)
+    cards at the violation: t1 |-> Ready, t2 |-> Ready
+  ArchivePausedOn-off (archive) -> expected I01: violated, as expected  [41367 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); PauseStart(s2); PauseEnd; MoveByHand(t1,InProgress); run:; end of run; MoveByHand(t2,InProgress); Archive(s2); LifeMove(s2,paused,active); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress
+  ArchivePausedOn-off-two-streams (life) -> expected I01: violated, as expected  [35754 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; end of run; LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); PauseStart(s2); PauseEnd; MoveByHand(t2,InProgress); Archive(s2); LifeMove(s2,paused,active); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress
+  MarkLateOnly-off-no-move-by-hand (turn-chat) -> expected I45: violated, as expected  [873 distinct states before the violation]
+    run:; Promote(t2); Assign(t2); end of run; run:; Promote(t1); end of run; MemberReports(t2,TRUE); ChatStart(t1,TRUE); ChatOut(t2); ChatIn; run:; MarkOut(t2)
+    cards at the violation: t1 |-> InProgress, t2 |-> Ready
+  earlier-Case4On-off (slice1-small) -> expected I30: violated, as expected  [5580 distinct states before the violation]
+    MoveByHand(t1,InProgress); run:; Promote(t2); end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Ready, t4 |-> Backlog
+  earlier-StartGuardOn-off (blocks) -> expected I30: violated, as expected  [221889 distinct states before the violation]
+    MoveByHand(t1,Ready); run:; end of run; MoveByHand(t1,Blocked); run:; end of run; Signals(t1,unblock); run:; Unblock(t1); Promote(t2); end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> Ready
+  earlier-StartGuardOn-off-step (blocks) -> expected I30s: violated, as expected  [104667 distinct states before the violation]
+    MoveByHand(t1,Ready); run:; end of run; MoveByHand(t1,Blocked); run:; end of run; Signals(t1,unblock); run:; Unblock(t1)
+    cards at the violation: t1 |-> InProgress, t2 |-> Backlog
+  commit-rules-as-written (approval-push) -> expected I46: violated, as expected  [100486 distinct states before the violation]
+    MoveByHand(t2,InProgress); run:; end of run; MemberReports(t2,TRUE); MoveByHand(t2,InReview); run:; end of run; OwnerApproves(t2); Push(t2); run:; ReviewPass(t2)
+    cards at the violation: t1 |-> Backlog, t2 |-> Done
+  commit-draft-CommitGuardOn-off (approval-push) -> expected I46: violated, as expected  [105840 distinct states before the violation]
+    MoveByHand(t2,InProgress); Push(t2); run:; end of run; MemberReports(t2,TRUE); MoveByHand(t2,InReview); run:; end of run; OwnerApproves(t2); run:; ReviewPass(t2)
+    cards at the violation: t1 |-> Backlog, t2 |-> Done
+
+Liveness (progress), under fairness of the agent only: its runs happen and go on. World: block world without the label, at most 1 move by hand between runs.
+  RunEnds: every run comes to its end. Progress: I20, a person with nothing InProgress and a task that can start does not stay so.
+  Handled: I21, a valid block or unblock signal is handled (it waits only on a frozen card).
+  live: RunEnds Progress Handled: all hold; exhaustive  [319916 distinct states, time 03min 03s]
+  live-OnceOn-off -> expected RunEnds: violated, as expected
+    a sequence that shows it (not the shortest): MoveByHand(t1,InProgress); run:; Promote(t2); end of run; Signals(t2,block); MoveByHand(t1,Cancelled); run:; Block(t2); (nothing more happens)
+  live-ProgressOn-off -> expected Progress: violated, as expected
+    a sequence that shows it (not the shortest): OwnerCancels(t2); run:; Cancel(t2); Promote(t1); end of run; run:; end of run; (and so on for ever, from step 10)
+  live-BlocksOn-off -> expected Handled: violated, as expected
+    a sequence that shows it (not the shortest): MoveByHand(t2,InProgress); run:; Promote(t1); end of run; OwnerCancels(t1); Signals(t2,block); MemberReports(t2,TRUE); run:; Cancel(t1); ReviewPass(t2); end of run; MoveByHand(t1,InReview); run:; (and so on for ever, from step 19)
+
+The earlier reading of A-55 and drafts of rules not written: recorded with the shortest sequence where one breaks; no point is open.
+  A55-earlier-guard-blocks (blocks): A-55 (decided), the earlier reading (the guard of 2026-12-15: a task to be scored waits for the owner's confirmation): does everything still hold?
+    answer: yes, everything holds (1411422 distinct states, exhaustive)
+  A55-earlier-guard-first (first): A-55 (decided), the earlier reading, in the world where a returned task can go first: does everything hold?
+    answer: yes, everything holds (385237 distinct states, exhaustive)
+  A55-earlier-guard-small (slice1-small-h1): A-55, the other reading, in the small world with chats: does everything hold?
+    answer: yes, everything holds (1319597 distinct states, exhaustive)
+  A53b-draft-alone (life): Draft A-53 (b) with the comparison before a pause switched off: does the guard of the limit, and everything else, hold?
+    answer: no. I01 is violated  [180040 distinct states before the violation]
+    LifeMove(s2,none,proposed); LifeMove(s2,proposed,active); MoveByHand(t2,InProgress); run:; Promote(t1); end of run; MoveByHand(t2,Backlog); PauseStart(s2); PauseEnd; run:; Assign(t1); end of run; MoveByHand(t2,InProgress); LifeMove(s2,paused,active); run:; end of run
+    cards at the violation: t1 |-> InProgress, t2 |-> InProgress
+  A53b-draft-with-the-rule (life): Draft A-53 (b) together with the comparison before a pause: does everything hold?
+    answer: yes, everything holds (1636795 distinct states, exhaustive)
+  commit-draft-approval (approval-push): the rules' control room's draft of 2026-12-21 (an approval names the commit; a later push makes it lapse), with pushes: does I46 hold, and everything else?
+    answer: yes, everything holds (4315023 distinct states, exhaustive)
+  commit-draft-life (life-push): the rules' control room's draft of 2026-12-21 with pushes, in the world where a pause merges a sensitive task the owner approves in the chat: does I46 hold, and everything else?
+    answer: yes, everything holds (13288944 distinct states, exhaustive)
+
+Questions: one rule switched off, to see whether it is needed. Recorded, not required.
+  ChatCompareOn-off: does anything break when chats do not compare before they move a card?
+    answer: I40 is violated  [37174 distinct states before the violation]
+    MoveByHand(t2,Cancelled); run:; end of run; MoveByHand(t2,Ready); ChatStart(t2,FALSE); ChatIn; run:; Promote(t1); end of run
+    cards at the violation: t1 |-> Ready, t2 |-> InProgress, t4 |-> Backlog
+  GuardPutBackOn-off: is the guard needed in a put-back when chats do compare?
+    answer: nothing breaks (every invariant and the step properties hold; 1228518 distinct states, exhaustive)
+  ChatCompareOn-off-limit-only: is the guard alone enough for the limit of one InProgress when chats do not compare?
+    answer: not settled. The run was stopped: 12211443 distinct states explored, no violation found; NOT exhaustive
+
+Random traces on the full world of slice 1 (4 tasks, 2 people, chats, at most 2 moves by hand between runs); not exhaustive:
+  240000 traces of up to 80 steps, 19565131 states checked: no invariant violated

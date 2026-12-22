@@ -1,0 +1,28 @@
+Cross-check with the second engine (Apalache, bounded model checking with the solver Z3)
+Model v0.11, rules pin 7f103dc. Apalache 0.63.0. Written by mkapa.py from results/log/; rerun with ./apalache.sh
+Bound: 8 steps from the initial state. Covered: every sequence of at most that many steps. Not covered: anything deeper, and liveness.
+
+Main worlds: every invariant (one formula) and every step property (one formula), checked after every step.
+  first: stopped by the limit of time; no violation in any sequence of up to 6 steps
+  repair: no violation in any sequence of up to 8 steps  [12 min]
+  approval: no violation in any sequence of up to 8 steps  [6 min]
+  blocks: no violation in any sequence of up to 8 steps  [17 min]
+  archive: stopped by the limit of time; no violation in any sequence of up to 5 steps
+  life: stopped by the limit of time; no violation in any sequence of up to 4 steps
+  turn: no violation in any sequence of up to 8 steps  [7 min]
+  family: stopped by the limit of memory; no violation in any sequence of up to 2 steps
+
+Mutants: each mutant whose violation the first engine finds within 8 steps; the second engine must find a violation of the same property within the bound.
+  (name -> property: steps of the first engine's sequence / step at which the second engine finds a violation;
+   for a property of a step the second engine names the state before the step, so one less is the same sequence)
+  DeriveOn-off -> I17: 7 / -: not settled: stopped by the limit of memory after step 1
+  ChatParentsOn-off -> I44: 4 / -: not settled: stopped by the limit of memory after step 1
+  LabelOn-off -> I13: 7 / 7: violated, as expected
+  ReopenOn-off -> I06: 8 / 8: violated, as expected
+  PauseReviewOn-off -> I24: 5 / 4: violated, as expected
+  PauseMoveOn-off -> I24: 5 / 4: violated, as expected
+  ArchiveGuardOn-off -> I19: 3 / 2: violated, as expected
+
+5 of 7 mutants found by both engines, 2 not settled (the run was stopped). Beyond the bound, so not run here (16): FrozenOpenOn-off, PreemptOn-off, TurnOn-off, TestsOn-off, ApprovalOn-off, UnblockRevOn-off, BlockSrcOn-off, BlocksOn-off, ValidOn-off, RepairOn-off, ArchiveCompareOn-off, PauseCompareOn-off, MarkLateOnly-off, MarkLateOnly-off-no-move-by-hand, earlier-StartGuardOn-off, earlier-StartGuardOn-off-step
+
+Not run: the world of three tasks with two moves by hand between runs (slice1-small) and its 16 mutants. There the solver needs more memory than the 16 GB of the machine used (stopped before the fourth step). Only the first engine covers that world.

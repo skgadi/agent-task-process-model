@@ -1,0 +1,6 @@
+.tools/
+states/
+*.out
+*_TTrace_*
+results/log/
+__pycache__/
